@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Terminal Simulation</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#000;
+    color:#00ff41;
+    font-family:Consolas,Monaco,monospace;
+    overflow:hidden;
+}
+
+#terminal{
+    width:100vw;
+    height:100vh;
+    padding:15px;
+    overflow-y:auto;
+    white-space:pre-wrap;
+    line-height:1.4;
+    font-size:14px;
+}
+
+.cursor{
+    display:inline-block;
+    width:10px;
+    background:#00ff41;
+    animation:blink .8s infinite;
+}
+
+@keyframes blink{
+    50%{
+        opacity:0;
+    }
+}
+
+.glow{
+    text-shadow:0 0 5px #00ff41;
+}
+
+.progress{
+    color:#00ff41;
+}
+</style>
+</head>
+<body>
+
+<div id="terminal" class="glow"></div>
+
+<script>
+const terminal = document.getElementById("terminal");
+
+const lines = [
+"[ OK ] Initializing kernel...",
+"[ OK ] Loading system modules...",
+"[ OK ] Mounting virtual filesystem...",
+"[ OK ] Starting network service...",
+"[ OK ] Establishing secure connection...",
+"[ OK ] Loading terminal interface...",
+"",
+"root@server:~# whoami",
+"administrator",
+"",
+"root@server:~# uname -a",
+"Linux secure-node 6.1.0 x86_64 GNU/Linux",
+"",
+"root@server:~# systemctl status",
+"All services running successfully.",
+"",
+"root@server:~#"
+];
+
+let currentLine = 0;
+let currentChar = 0;
+
+function typeWriter(){
+    if(currentLine < lines.length){
+
+        if(currentChar < lines[currentLine].length){
+            terminal.innerHTML += lines[currentLine].charAt(currentChar);
+            currentChar++;
+        }else{
+            terminal.innerHTML += "\n";
+            currentLine++;
+            currentChar = 0;
+        }
+
+        terminal.scrollTop = terminal.scrollHeight;
+        setTimeout(typeWriter,20);
+    }else{
+        startPrompt();
+    }
+}
+
+function startPrompt(){
+    const prompt = document.createElement("span");
+    prompt.innerHTML = '<span class="cursor"></span>';
+    terminal.appendChild(prompt);
+}
+
+setTimeout(()=>{
+    terminal.innerHTML += "Boot sequence started...\n\n";
+
+    let progress = 0;
+
+    const loader = setInterval(()=>{
+        progress += 2;
+
+        terminal.innerHTML =
+        "Boot sequence started...\n\n" +
+        "Loading System: [" +
+        "=".repeat(progress/2) +
+        " ".repeat(50-progress/2) +
+        "] " + progress + "%\n\n";
+
+        if(progress >= 100){
+            clearInterval(loader);
+            terminal.innerHTML += "\nSystem Ready.\n\n";
+            typeWriter();
+        }
+
+        terminal.scrollTop = terminal.scrollHeight;
+
+    },60);
+
+},500);
+</script>
+
+</body>
+  </html>
